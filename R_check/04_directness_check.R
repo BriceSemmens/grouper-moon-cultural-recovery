@@ -19,7 +19,6 @@
 #   migration fraction  depleted 34/53 vs recovered 21/80, Fisher P = 2.7e-05
 #   era (alone)             -0.279  [-0.523, -0.034]   P = 0.026
 #   era (+ ln detections)   -0.283  [-0.527, -0.039]   P = 0.023
-#   era (+ active stations) -0.273  [-0.527, -0.018]   P = 0.036
 #
 # Usage:  Rscript 04_directness_check.R     (from this directory)
 
@@ -51,5 +50,3 @@ report <- function(fit, label) {
 report(lmer(ln_tort ~ era + (1 | animal_id), m, REML = FALSE), "era alone:")
 report(lmer(ln_tort ~ era + lnN + (1 | animal_id), m, REML = FALSE),
        "+ ln(window detections):")
-report(lmer(ln_tort ~ era + lnN + n_stations_active + (1 | animal_id), m, REML = FALSE),
-       "+ active stations:")

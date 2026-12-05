@@ -1,8 +1,9 @@
 """Directness of spawning migrations: era contrast in migration fraction and tortuosity.
 
-Added in revision. A migration is any 7-day window of a fish-season whose net
-displacement -- the great-circle distance between the first and last detection
-positions in the window -- is at least 10 km. Within the qualifying window of largest
+Added in revision. A migration is any detection interval spanning at most 7 days
+whose net displacement -- the great-circle distance between the first and last
+detection positions in the interval -- is at least 10 km (among qualifying
+intervals, the one with the largest net displacement is kept). Within the qualifying window of largest
 net displacement, tortuosity = path length / net displacement, where path length is
 the sum of great-circle distances over station-change steps with implied speeds
 <= 1.0 m/s (faster apparent steps are code collisions, not swimming). Net displacement
@@ -26,10 +27,14 @@ Outputs (written to ../../output/):
     directness_summary.txt        era contrasts and models
 
 Expected headline results: a >= 10 km migration occurs in 34/53 depleted-era versus
-21/80 recovered-era fish-seasons (64% vs 26%; Fisher exact P < 0.001); among
-migrations (n = 55 windows, 36 fish), median tortuosity falls 1.20 -> 1.02, an era
-effect on log tortuosity of x0.75-0.76 across specifications (era alone P = 0.026;
-with ln window detections P = 0.023; adding active-station count P = 0.036).
+21/80 recovered-era fish-seasons (64% vs 26%; Fisher exact P < 0.001, descriptive;
+fish-clustered GEE P = 0.003; season-level Mann-Whitney P = 0.016); among migrations
+(n = 55 intervals, 36 fish), median tortuosity falls 1.20 -> 1.02, an era effect on
+log tortuosity of x0.75-0.76 (era alone P = 0.026; with ln window detections
+P = 0.023). Station-count covariates are reported as sensitivity only: they are
+nearly collinear with era, so the era coefficient holds or strengthens (x0.66-0.74) while its
+precision varies widely (P = 0.016-0.21); tortuosity is accordingly secondary to the
+migration-fraction contrast.
 """
 import os
 import sys
@@ -79,10 +84,24 @@ cap = pd.to_datetime(meta.capture_date, errors="coerce")
 trav = pd.read_csv(os.path.join(OUT, "travel_fish_seasons.csv"))
 trav = trav[(trav.island == "LC") & (trav.distance_km > 0)]
 
-# active-station count per calendar year (array-density covariate)
-act = (det[det.station.astype(str).str.startswith("LC")]
-       .assign(yr=lambda x: x.local.dt.year)
-       .groupby("yr").station.nunique())
+# array-coverage covariates from the station-month status table (Jan-Apr, LC, with
+# the colocated FSA pair counted once). In this table "active" means deployed WITH
+# detections and "silent" means deployed with none, so two counts are carried:
+# n_stations_detecting (active only; partly an outcome of fish behavior) and
+# n_stations_deployed (active + silent; silent months are receivers with deployment
+# or download-window evidence and zero detections -- never-recovered gear is coded
+# absent, so silent nearly always means working gear that heard nothing).
+# The deployed count is the better coverage measure but is nearly collinear
+# with era (14 in every depleted-era season vs 15-17 recovered), so station-count
+# specifications are reported as sensitivity, not as the inferential model.
+stat = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "data", "receiver_station_month_status.csv"))
+stat["yr"] = stat.year_month.str[:4].astype(int)
+stat["mo"] = stat.year_month.str[5:7].astype(int)
+stat = stat[(stat.island == "LC") & (stat.mo.between(1, 4))]
+stat["stn"] = stat.canonical_station.replace(FSA_MERGE)
+act = stat[stat.status == "active"].groupby("yr").stn.nunique()
+dep = stat[stat.status.isin(["active", "silent"])].groupby("yr").stn.nunique()
 
 rows = []
 for r in trav.itertuples():
@@ -117,7 +136,8 @@ for r in trav.itertuples():
                      net_km=round(best[0], 2) if best else np.nan,
                      path_km=round(best[1], 2) if best else np.nan,
                      n_det_window=best[2] if best else np.nan,
-                     n_stations_active=int(act[yr])))
+                     n_stations_detecting=int(act[yr]),
+                     n_stations_deployed=int(dep[yr])))
 
 m = pd.DataFrame(rows)
 m.to_csv(os.path.join(OUT, "directness_fish_seasons.csv"), index=False)
@@ -132,22 +152,70 @@ for e in ["depleted", "recovered"]:
         f"({100 * len(mg) / len(g):.0f}%); median net {mg.net_km.median():.1f} km; "
         f"median tortuosity {(mg.path_km / mg.net_km).median():.2f}")
 orr, p = stats.fisher_exact(tab.values)
-say(f"  migration fraction era contrast: Fisher exact P = {p:.2g}")
+say(f"  migration fraction era contrast: Fisher exact P = {p:.2g} "
+    "(descriptive; fish-seasons pooled)")
+# fish-seasons repeat within fish, so also test with fish-level clustering (GEE,
+# exchangeable working correlation) and at the season level (era contrast on
+# per-season migrant fractions)
+import statsmodels.api as _sm
+m["mig01"] = m.migrant.astype(int)
+m["era_d"] = (m.era == "depleted").astype(int)
+gee = _sm.GEE.from_formula("mig01 ~ era_d", groups="animal_id", data=m,
+                           family=_sm.families.Binomial(),
+                           cov_struct=_sm.cov_struct.Exchangeable()).fit()
+say(f"  fish-clustered GEE era effect: {gee.params.era_d:+.2f} "
+    f"(P = {gee.pvalues.era_d:.2g})")
+sy = m.groupby(["era", "year"]).mig01.mean()
+uu = stats.mannwhitneyu(sy.loc["depleted"], sy.loc["recovered"], alternative="two-sided")
+say(f"  season-level check ({len(sy.loc['depleted'])} depleted vs "
+    f"{len(sy.loc['recovered'])} recovered season means): Mann-Whitney P = {uu.pvalue:.3f}")
 
 mg = m[m.migrant].copy()
 mg["ln_tort"] = np.log(mg.path_km / mg.net_km)
 mg["lnN"] = np.log(mg.n_det_window)
 m1 = smf.mixedlm("ln_tort ~ era", mg, groups=mg.animal_id).fit(reml=False)
 m2 = smf.mixedlm("ln_tort ~ era + lnN", mg, groups=mg.animal_id).fit(reml=False)
-m3 = smf.mixedlm("ln_tort ~ era + lnN + n_stations_active", mg, groups=mg.animal_id).fit(reml=False)
 k = "era[T.recovered]"
 say(f"\nTortuosity among migrations (n = {len(mg)} fish-seasons, "
     f"{mg.animal_id.nunique()} fish; log scale, random fish intercept):")
-for lbl, mm in [("era alone", m1), ("+ ln(window detections)", m2),
-                ("+ active stations", m3)]:
+for lbl, mm in [("era alone", m1), ("+ ln(window detections)", m2)]:
     ci = mm.conf_int().loc[k]
     say(f"  {lbl}: recovered vs depleted {mm.params[k]:+.3f} "
         f"[{ci[0]:+.3f}, {ci[1]:+.3f}]  P = {mm.pvalues[k]:.3f}  "
+        f"(x{np.exp(mm.params[k]):.2f})")
+
+# robustness: era contrast across migration thresholds and window lengths
+say("\nThreshold/window robustness (Fisher exact P, descriptive -- see clustered tests above):")
+for net_km in (8.0, 10.0, 12.0):
+    row = []
+    for win_d in (5, 7, 10):
+        mg2 = []
+        for r in trav.itertuples():
+            a, yr = r.animal_id, int(r.year)
+            d = det[(det.animal_id == a) & (det.station.isin(LAT.keys()))
+                    & (det.local >= f"{yr}-01-01") & (det.local <= f"{yr}-04-30 23:59:59")].sort_values("ts")
+            d = d[d.local >= cap[a] + pd.Timedelta(days=MIN_POST_TAG_D)]
+            if len(d) < 5:
+                continue
+            skey = d.station.replace(FSA_MERGE)
+            lon_, lat_, t_ = skey.map(LON).values, skey.map(LAT).values, d.local.values
+            mig = False
+            for i in range(len(d)):
+                j = np.searchsorted(t_, t_[i] + np.timedelta64(win_d * 24, "h"), side="right") - 1
+                if j > i and gc_km(lon_[i], lat_[i], lon_[j], lat_[j]) >= net_km:
+                    mig = True
+                    break
+            mg2.append(("depleted" if yr <= 2008 else "recovered", mig))
+        df2 = pd.DataFrame(mg2, columns=["era", "mig"])
+        _, p2 = stats.fisher_exact(pd.crosstab(df2.era, df2.mig).values)
+        row.append(f"{net_km:.0f} km x {win_d} d: P = {p2:.2g}")
+    say("  " + ";  ".join(row))
+
+say("\nStation-coverage sensitivity (collinear with era; see covariate note above):")
+for col, lbl in [("n_stations_detecting", "detecting-station count"),
+                 ("n_stations_deployed", "deployed-station count")]:
+    mm = smf.mixedlm(f"ln_tort ~ era + lnN + {col}", mg, groups=mg.animal_id).fit(reml=False)
+    say(f"  + {lbl}: era {mm.params[k]:+.3f}  P = {mm.pvalues[k]:.3f}  "
         f"(x{np.exp(mm.params[k]):.2f})")
 
 with open(os.path.join(OUT, "directness_summary.txt"), "w") as fh:
