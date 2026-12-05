@@ -1,52 +1,41 @@
 # Cross-language verification of the migration-directness analysis (see
 # analysis/06_directness/directness_analysis.py, which is the analysis of record).
 #
-# Refits, in lme4, the era contrast on log tortuosity -- log(path/net) ~ era +
-# random intercept per fish, maximum likelihood -- from the same fish-season
-# table the Python pipeline writes (output/directness_fish_seasons.csv), with
-# the detection-density and array-density covariate specifications, and repeats
-# the Fisher exact test on the migration fraction. Run the Python pipeline
-# first (travel_distance.py, then directness_analysis.py) so that file exists.
+# Repeats, from the fish-season table the Python pipeline writes
+# (output/directness_fish_seasons.csv): the Fisher exact test on the migration
+# fraction (descriptive; fish repeat across seasons) and the fish-clustered
+# GEE era contrast (exchangeable working correlation), which carries the
+# inference. Tortuosity is descriptive in the analysis of record (median
+# 1.20 -> 1.02) and is echoed here as medians only. Run the Python pipeline
+# first (travel_distance.py, then directness_analysis.py) so the table exists.
 #
-# Conventions matched to the Python analysis: maximum likelihood (REML = FALSE);
-# migrations only (migrant == TRUE) enter the tortuosity models; confidence
-# intervals and P values are Wald/normal, as reported by statsmodels.
-# Coefficients agree to the printed precision; Wald standard errors are
-# computed slightly differently in the two stacks, so P values can move in the
-# third decimal. That is a convention difference, not a result difference.
-#
-# Python (statsmodels) values to reproduce, n = 55 migrations, 36 fish:
+# Python (statsmodels) values to reproduce (133 fish-seasons, 64 fish):
 #   migration fraction  depleted 34/53 vs recovered 21/80, Fisher P = 2.7e-05
-#   era (alone)             -0.279  [-0.523, -0.034]   P = 0.026
-#   era (+ ln detections)   -0.283  [-0.527, -0.039]   P = 0.023
+#   fish-clustered GEE era effect  +1.45  (P = 0.003)
+#   median tortuosity   1.20 (depleted) -> 1.02 (recovered), n = 55 migrations
 #
 # Usage:  Rscript 04_directness_check.R     (from this directory)
 
-suppressPackageStartupMessages(library(lme4))
+suppressPackageStartupMessages(library(geepack))
 
 d <- read.csv(file.path("..", "output", "directness_fish_seasons.csv"))
 
 tab <- table(d$era, d$migrant)
 ft <- fisher.test(tab)
-cat(sprintf("migration fraction: depleted %d/%d vs recovered %d/%d, Fisher P = %.2g\n",
+cat(sprintf("migration fraction: depleted %d/%d vs recovered %d/%d, Fisher P = %.2g (descriptive)\n",
             tab["depleted", "True"], sum(tab["depleted", ]),
             tab["recovered", "True"], sum(tab["recovered", ]), ft$p.value))
 
+d$mig01 <- as.integer(d$migrant == "True")
+d$era_d <- as.integer(d$era == "depleted")
+d <- d[order(d$animal_id), ]
+g <- geeglm(mig01 ~ era_d, id = factor(animal_id), data = d,
+            family = binomial, corstr = "exchangeable")
+s <- summary(g)$coefficients
+cat(sprintf("fish-clustered GEE era effect: %+.2f (P = %.2g)\n",
+            s["era_d", "Estimate"], s["era_d", "Pr(>|W|)"]))
+
 m <- d[d$migrant == "True", ]
-m$ln_tort <- log(m$path_km / m$net_km)
-m$lnN <- log(m$n_det_window)
-cat(sprintf("tortuosity models: n = %d migrations, %d fish\n\n",
-            nrow(m), length(unique(m$animal_id))))
-
-report <- function(fit, label) {
-  s <- summary(fit)$coefficients
-  k <- "erarecovered"
-  est <- s[k, "Estimate"]; se <- s[k, "Std. Error"]
-  z <- est / se; p <- 2 * pnorm(-abs(z))
-  cat(sprintf("%-28s era effect %+.3f [%+.3f, %+.3f]  P = %.3f  (x%.2f)\n",
-              label, est, est - 1.96 * se, est + 1.96 * se, p, exp(est)))
-}
-
-report(lmer(ln_tort ~ era + (1 | animal_id), m, REML = FALSE), "era alone:")
-report(lmer(ln_tort ~ era + lnN + (1 | animal_id), m, REML = FALSE),
-       "+ ln(window detections):")
+m$tort <- m$path_km / m$net_km
+cat(sprintf("median tortuosity (descriptive): %.2f (depleted) -> %.2f (recovered), n = %d migrations\n",
+            median(m$tort[m$era == "depleted"]), median(m$tort[m$era == "recovered"]), nrow(m)))

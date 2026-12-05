@@ -30,8 +30,8 @@ Rscript 03_spawn_timing_check.R
 Rscript 04_directness_check.R
 ```
 
-Requires R (tested on 4.3) with the `lme4` package installed
-(`install.packages("lme4")`); script 03 needs base R only.
+Requires R (tested on 4.3) with the `lme4` and `geepack` packages installed
+(`install.packages(c("lme4", "geepack"))`); script 03 needs base R only.
 
 ## What agreement looks like
 

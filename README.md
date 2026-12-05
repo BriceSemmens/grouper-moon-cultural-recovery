@@ -61,12 +61,12 @@ on the PATH (`--still` renders two PNG frames instead of the full movie).
 | Travel distance | standardized population-size effect on log distance -0.193 (95% CI -0.371 to -0.014), P = 0.034; n = 153 migratory fish-seasons |
 | Aggregation tenure | -23% hours per doubling of population size (95% CI -31 to -13), P = 3.4e-05; +26% per 10 cm projected length (95% CI +8 to +47), P = 0.004 |
 | Spawn timing | peak spawning -23% DAFM per decade (P = 0.002); onset -34% per decade (P = 0.0001); acoustic arrival -1.3 d/decade (P = 0.06, consistent, not confirmatory) |
-| Migration directness | >=10 km migration in 34/53 depleted-era vs 21/80 recovered-era fish-seasons (fish-clustered GEE P = 0.003; Fisher P < 0.001 descriptive); median tortuosity 1.20 -> 1.02, era effect x0.75-0.76 (P = 0.023-0.026; secondary -- station-coverage covariates are confounded with era, see script) |
+| Migration directness | >=10 km migration in 34/53 depleted-era vs 21/80 recovered-era fish-seasons (fish-clustered GEE P = 0.003; Fisher P < 0.001 descriptive); median tortuosity 1.20 -> 1.02 among migrations (descriptive) |
 
 Each model script's docstring states its expected output, and the written summaries in
 `output/` carry the full numbers.
 
-The scripts in `R_check/` refit the key models in R (`lme4`, base `glm`) as an
+The scripts in `R_check/` refit the key models in R (`lme4`, `geepack`, base `glm`) as an
 independent cross-language check; they reproduce the values above from the same
 screened fish-season tables. See `R_check/README.md`.
 
