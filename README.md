@@ -23,6 +23,8 @@ analysis/
   03_aggregation_tenure/       hours-at-FSA dataset, models + Fig. 3
   04_spawn_timing/             spawn-timing trends, acoustic support, SST check + Fig. 4
   05_map_and_movie/            study-site map (fig. S1) + movement animation (Movie S1)
+  06_directness/               migration fraction + tortuosity by era (added in revision)
+  07_review_checks/            robustness checks prompted by internal review (added in revision)
 output/                        everything the scripts write (tables, figures, summaries)
 R_check/                       independent R refits of the key models (verification)
 ```
@@ -39,7 +41,13 @@ cd ../02_travel_distance         && python3 travel_distance.py && python3 travel
 cd ../03_aggregation_tenure      && python3 tenure_dataset.py && python3 tenure_model.py && python3 tenure_figure.py
 cd ../04_spawn_timing            && python3 spawn_timing_analysis.py && python3 spawn_timing_figure.py
 cd ../05_map_and_movie           && python3 site_map_figure.py && python3 movement_animation.py
+cd ../06_directness              && python3 directness_analysis.py
+cd ../07_review_checks           && python3 review_checks.py
 ```
+
+The directness analysis reads the travel-distance fish-season table, so run
+`02_travel_distance/travel_distance.py` before it. The review checks read the
+travel and tenure fish-season tables, so they run last.
 
 Notes: the site map's Caribbean locator inset requires the `basemap` toolkit and is
 skipped with a notice if it is not installed; the movement animation requires `ffmpeg`
@@ -53,6 +61,7 @@ on the PATH (`--still` renders two PNG frames instead of the full movie).
 | Travel distance | standardized population-size effect on log distance -0.193 (95% CI -0.371 to -0.014), P = 0.034; n = 153 migratory fish-seasons |
 | Aggregation tenure | -23% hours per doubling of population size (95% CI -31 to -13), P = 3.4e-05; +26% per 10 cm projected length (95% CI +8 to +47), P = 0.004 |
 | Spawn timing | peak spawning -23% DAFM per decade (P = 0.002); onset -34% per decade (P = 0.0001); acoustic arrival -1.3 d/decade (P = 0.06, consistent, not confirmatory) |
+| Migration directness | >=10 km migration in 34/53 depleted-era vs 21/80 recovered-era fish-seasons (Fisher P < 0.001); median tortuosity 1.20 -> 1.02, era effect x0.76 (P = 0.023-0.036 across specifications) |
 
 Each model script's docstring states its expected output, and the written summaries in
 `output/` carry the full numbers.

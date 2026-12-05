@@ -1,6 +1,6 @@
 """Figure: spawning has compressed toward the full moon (manuscript Fig. 4).
 
-Panel A: observed first (onset) and peak spawning at Little Cayman, 2002-2023, in days
+Panel A: observed first (onset) and peak spawning at Little Cayman, 2002-2026, in days
 after the full moon, with quasi-Poisson fits and 95% CIs. Panel B: acoustic peak arrival
 day of tagged fish with OLS fit and 95% CI; diver-observed peaks from panel A shown in
 gray for comparison.
@@ -25,6 +25,11 @@ os.makedirs(OUT, exist_ok=True)
 
 C_PEAK, C_ONSET, INK, MUT = "#2b6cb0", "#c05621", "#1a202c", "#718096"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
+
+def ptxt(p):
+    """P-value label that never rounds to an impossible 'P = 0.000'."""
+    return "P < 0.001" if p < 0.001 else f"P = {p:.3f}"
+
 
 obs = pd.read_csv(os.path.join(DATA, "spawn_timing_observed.csv"))
 ac = (pd.read_csv(os.path.join(DATA, "spawn_timing_acoustic.csv"))
@@ -56,14 +61,15 @@ a.scatter(obs.season, obs.obs_onset, s=46, color=C_ONSET, marker="^", zorder=3,
           edgecolor="white", linewidth=0.8, label="first spawning")
 pk_dec = 100 * (np.exp(10 * m_pk.params.season) - 1)
 on_dec = 100 * (np.exp(10 * m_on.params.season) - 1)
-a.annotate(f"peak  {pk_dec:+.0f} %/decade  (P = {m_pk.pvalues.season:.3f})",
+a.annotate(f"peak  {pk_dec:+.0f} %/decade  ({ptxt(m_pk.pvalues.season)})",
            (0.03, 0.95), xycoords="axes fraction", color=C_PEAK, fontsize=10, va="top")
-a.annotate(f"first  {on_dec:+.0f} %/decade  (P = {m_on.pvalues.season:.3f})",
+a.annotate(f"first  {on_dec:+.0f} %/decade  ({ptxt(m_on.pvalues.season)})",
            (0.03, 0.88), xycoords="axes fraction", color=C_ONSET, fontsize=10, va="top")
 a.set_xlabel("Year")
 a.set_ylabel("Days after full moon")
 a.text(-0.075, 1.02, "A", transform=a.transAxes, fontsize=15, fontweight="bold")
-a.legend(loc="lower left", frameon=False, fontsize=9)
+# legend kept clear of the full-moon reference line at y = 0
+a.legend(loc="upper right", frameon=False, fontsize=9)
 a.annotate("full moon", (obs.season.max() + 0.4, 0.08), fontsize=8.5, color=MUT,
            va="bottom", ha="right")
 
@@ -80,7 +86,7 @@ b.annotate(f"{m_ac.params.season * 10:+.1f} d/decade (P = {m_ac.pvalues.season:.
            (0.03, 0.95), xycoords="axes fraction", color=INK, fontsize=10, va="top")
 b.set_xlabel("Year")
 b.text(-0.06, 1.02, "B", transform=b.transAxes, fontsize=15, fontweight="bold")
-b.legend(loc="lower left", frameon=False, fontsize=9)
+b.legend(loc="upper right", frameon=False, fontsize=9)
 
 fig.tight_layout()
 path = os.path.join(OUT, "Fig4_spawn_timing.png")

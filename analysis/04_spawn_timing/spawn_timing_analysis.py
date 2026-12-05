@@ -1,7 +1,7 @@
 """Spawn timing within the lunar cycle across the recovery.
 
 OBSERVED SERIES (primary). Diver-recorded first (onset) and peak spawning dates at
-Little Cayman, 2002-2023, expressed in days after the full moon (DAFM). DAFM is a small
+Little Cayman, 2002-2026, expressed in days after the full moon (DAFM). DAFM is a small
 non-negative count, so trends are fit as Poisson-family GLMs (log link) against year.
 Both series are underdispersed for a Poisson response, so quasi-Poisson estimation is
 used, with the dispersion estimated from the Pearson statistic: same fitted line as
@@ -63,8 +63,9 @@ def trend(y, label):
         f"dispersion (Pearson chi2/df) = {dispersion:.2f} (underdispersed)")
     say(f"  plain Poisson (dispersion forced to 1) would overstate the uncertainty: "
         f"P = {plain.pvalues.season:.4f}")
-    fit = quasi.get_prediction(pd.DataFrame({"season": [2002, 2023]})).predicted_mean
-    say(f"  fitted DAFM: {fit[0]:.1f} d (2002) -> {fit[1]:.1f} d (2023)")
+    yr0, yr1 = int(obs.season.min()), int(obs.season.max())
+    fit = quasi.get_prediction(pd.DataFrame({"season": [yr0, yr1]})).predicted_mean
+    say(f"  fitted DAFM: {fit[0]:.1f} d ({yr0}) -> {fit[1]:.1f} d ({yr1})")
     ols = smf.ols(f"{y} ~ season", obs).fit()
     say(f"  OLS comparison: {ols.params.season:+.3f} d/yr, P = {ols.pvalues.season:.4f}")
 
