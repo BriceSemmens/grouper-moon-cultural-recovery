@@ -5,7 +5,7 @@ UTC unless stated; the Cayman Islands sit at UTC-5 year-round.
 
 ## detections_nassau_LC_CB.csv.gz
 Acoustic detections of tagged Nassau Grouper on the Little Cayman (LC) and Cayman Brac
-(CB) receiver arrays, 2005-2025 (2,673,316 rows, 125 fish). Assembled from the raw
+(CB) receiver arrays, 25 January 2005 - 23 December 2024 (2,673,316 rows, 125 fish). Assembled from the raw
 receiver downloads; transmitter codes are resolved to animals through their deployment
 windows (tag numbers were re-used across animals), and detections outside a
 transmitter's window on an animal are removed.
@@ -53,19 +53,19 @@ was possible in 2025): season, first observed spawning (obs_onset), and peak obs
 spawning (obs_peak), both in days after the full moon.
 
 ## spawn_timing_acoustic.csv
-Acoustic peak arrival day per island-season, derived from the detection file: for each
+Acoustic peak day (day of maximum tagged-fish presence at the FSA) per island-season, derived from the detection file: for each
 season, the daily count of tagged fish detected at the FSA is formed from fish tagged
 before 1 January of that season (mid-season-tagged fish generate a detection ramp that
 reflects tagging, not arrival); `peak_mid` is the day with the most fish detected,
 taking the middle day of any tied run (taking the first tied day would pin small late
 cohorts to their arrival plateau and manufacture exactly the trend under test).
 `n_all`/`n_fish` are cohort sizes before/after the tagging filter; `centroid`,
-`arr_dafm`, `dep_dafm` are alternative summaries (detection-weighted centroid, arrival,
-departure). Days are relative to the season's spawning full moon.
+`arr_dafm`, `dep_dafm` are alternative summaries (detection-weighted centroid, first-arrival day,
+last-departure day). Days are relative to the season's spawning full moon.
 
 ## sst_daily_LC_CB.csv
 Daily satellite sea-surface temperature (deg C) at Little Cayman and Cayman Brac,
-2004-2025, used in the spawn-timing temperature check.
+September 2004 - August 2026, used in the spawn-timing temperature check.
 
 ## coastlines_LC_CB.csv
 Island coastline polygons (GSHHG full resolution; Wessel & Smith 1996), used for the

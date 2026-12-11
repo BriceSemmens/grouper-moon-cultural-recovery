@@ -5,7 +5,7 @@
 Layout
   main    both islands with all Grouper Moon receiver stations, FSA receivers highlighted
   inset A Caribbean locator (requires the basemap toolkit; skipped with a notice if absent)
-  inset B the Little Cayman FSA, where REC 1 and REC 16 sit ~430 m apart and would
+  inset B the Little Cayman FSA, where REC 1 and REC 16 sit 434 m apart and would
           otherwise overplot at the main panel's scale
 
 Notes

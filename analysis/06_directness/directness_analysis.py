@@ -1,10 +1,11 @@
 """Directness of spawning migrations: era contrast in migration fraction and tortuosity.
 
-Added in revision. A migration is any detection interval spanning at most 7 days
-whose net displacement -- the great-circle distance between the first and last
-detection positions in the interval -- is at least 10 km (among qualifying
-intervals, the one with the largest net displacement is kept). Within the qualifying window of largest
-net displacement, tortuosity = path length / net displacement, where path length is
+Added in revision. For each detection in a fish-season, a window runs from that
+detection to the last detection within the following 7 days; its net displacement is
+the great-circle distance between those two endpoint positions. A fish-season contains
+a migration if any such window has a net displacement of at least 10 km, and the window
+with the largest net displacement is kept as that season's migration. Within that
+window, tortuosity = path length / net displacement, where path length is
 the sum of great-circle distances over station-change steps with implied speeds
 <= 1.0 m/s (faster apparent steps are code collisions, not swimming). Net displacement
 is far less sensitive to receiver spacing than path length, which is why the

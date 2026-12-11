@@ -1,12 +1,12 @@
 """Review-prompted robustness checks (internal review, Nov 2026).
 
-Reproduces the three checks quoted in our response to the USGS internal review.
+Reproduces the seven checks quoted in our response to the USGS internal review.
 None of these alters any analysis or statistic in the manuscript; each takes the
 fish-season tables produced by analyses 02 and 03 as-is and stress-tests the two
 population-size results.
 
 1. Mark-resight uncertainty propagation (tenure): redraw each season's population
-   size from the lognormal implied by its published 95% CI and refit the tenure
+   size from the lognormal implied by its published 95% credible interval and refit the tenure
    reporting model 400 times.
 2. Sensitivity to derived population-size seasons (tenure): drop the integrated
    (LC 2006) and interpolated (LC 2007, 2021) seasons and refit.

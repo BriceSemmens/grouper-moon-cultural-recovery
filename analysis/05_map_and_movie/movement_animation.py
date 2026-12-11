@@ -5,7 +5,7 @@
 Top panel: each fish drawn just seaward of the receiver that most recently detected it
 (receiver-to-receiver transitions are routed through water, never across land, using a
 shortest-path grid restricted to sea cells). A solid box marks the active west-end
-spawning aggregation site, a dashed box the historic east-end site. Middle panel: the
+spawning aggregation site, a dashed box the historical east-end site. Middle panel: the
 cohort collapsed onto the island's long axis through time (brightness = number of fish
 per 0.6-km stretch of shoreline). Bottom panel: lunar phase and the number of tagged
 fish detected on the array.

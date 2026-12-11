@@ -9,7 +9,7 @@
 # scale="X2", so coefficients, standard errors, and dispersions should agree
 # essentially exactly. One convention difference: R's summary() quotes t-based
 # P values for quasi families while statsmodels quotes normal (z) ones, so
-# both are printed; with n = 22 seasons they differ slightly, and the z line
+# both are printed; with n = 24 seasons they differ slightly, and the z line
 # is the one to compare against the Python output.
 #
 # Python (statsmodels) values to reproduce (1x per-year log-scale slopes):

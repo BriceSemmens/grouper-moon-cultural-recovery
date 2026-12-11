@@ -19,9 +19,9 @@ A fish-season (one fish in one island's spawning season) is IN SCOPE if all six 
   2. ALIVE ON 1 JANUARY         the tag's last day with >= 2 detections anywhere falls on
                                 or after 1 January of the season.
   3. REPRODUCTIVELY MATURE      fish tagged at total length > 55 cm -- the threshold for
-                                reliable maturity in Nassau Grouper (NMFS 2013, Status
-                                Review Report: Nassau Grouper (Epinephelus striatus),
-                                NOAA National Marine Fisheries Service) -- are in
+                                reliable maturity in Nassau Grouper (NMFS 2013, Nassau
+                                Grouper, Epinephelus striatus (Bloch 1792), Biological
+                                Report, NOAA National Marine Fisheries Service) -- are in
                                 scope from tagging. Fish tagged at <= 55 cm enter scope in
                                 the first season they demonstrably attend the aggregation
                                 (same >= 3-detection test as the attendance numerator) and
@@ -70,7 +70,7 @@ ALL_FSA = [s for v in FSA.values() for s in v]
 SHED = {"GMP-0066": pd.Timestamp("2008-02-05"),
         "GMP-0118": pd.Timestamp("2018-05-26")}
 
-MATURE_CM = 55.0            # length-at-maturity threshold (criterion 3; NMFS 2013 Status Review)
+MATURE_CM = 55.0            # length-at-maturity threshold (criterion 3; NMFS 2013 Biological Report)
 RESIDENT_MIN_DAYS = 20      # off-season FSA days that mark a year-round resident
 OFFSEASON_MONTHS = [6, 7, 8, 9, 10, 11]
 MIN_FSA_DET = 3             # attendance floor (code collisions produce singletons)

@@ -1,7 +1,7 @@
 """Figure: spawning has compressed toward the full moon (manuscript Fig. 4).
 
 Panel A: observed first (onset) and peak spawning at Little Cayman, 2002-2026, in days
-after the full moon, with quasi-Poisson fits and 95% CIs. Panel B: acoustic peak arrival
+after the full moon, with quasi-Poisson fits and 95% CIs. Panel B: acoustic peak
 day of tagged fish with OLS fit and 95% CI; diver-observed peaks from panel A shown in
 gray for comparison.
 

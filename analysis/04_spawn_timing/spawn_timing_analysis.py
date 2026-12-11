@@ -10,7 +10,7 @@ least squares are reported for comparison. Onset is a first-detection statistic 
 therefore more sensitive than peak to day-to-day observation coverage within a season;
 peak is treated as the primary observed result.
 
-ACOUSTIC SERIES (supporting). A peak arrival day reconstructed for each adequately
+ACOUSTIC SERIES (supporting). An acoustic peak day (day of maximum tagged-fish presence at the FSA) reconstructed for each adequately
 sampled Little Cayman season from the daily count of tagged fish detected at the FSA
 (see data/README.md for the derivation). The trend is fit by OLS (the metric is
 continuous). With only ten qualifying seasons and cohort size strongly correlated with
@@ -77,7 +77,7 @@ trend("obs_onset", "Onset (first observed spawning)")
 ac = (pd.read_csv(os.path.join(DATA, "spawn_timing_acoustic.csv"))
       .query("island == 'LC'").dropna(subset=["peak_mid"]))
 m_ac = smf.ols("peak_mid ~ season", ac).fit()
-say(f"\nAcoustic peak arrival day (LC, n = {len(ac)} qualifying seasons, "
+say(f"\nAcoustic peak day (LC, n = {len(ac)} qualifying seasons, "
     f"{ac.season.min()}-{ac.season.max()}):")
 say(f"  OLS: {m_ac.params.season * 10:+.1f} d/decade, P = {m_ac.pvalues.season:.2f}")
 m_ac2 = smf.ols("peak_mid ~ season + n_fish", ac).fit()

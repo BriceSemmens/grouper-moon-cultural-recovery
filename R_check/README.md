@@ -30,7 +30,7 @@ Rscript 03_spawn_timing_check.R
 Rscript 04_directness_check.R
 ```
 
-Requires R (tested on 4.3) with the `lme4` and `geepack` packages installed
+Requires R (4.3 or later) with the `lme4` and `geepack` packages installed
 (`install.packages(c("lme4", "geepack"))`); script 03 needs base R only.
 
 ## What agreement looks like
